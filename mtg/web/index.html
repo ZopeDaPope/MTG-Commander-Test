@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commander Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,400;0,600;0,700;1,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{
+  --mat:#1F2238; --box:#2B2F4C; --box-2:#353A5C; --line:#444A72;
+  --vellum:#EEE7D7; --muted:#B4AFC6; --gold:#CDA349; --gold-ink:#2A2108; --mythic:#E2622B;
+  --w:#F4EBC9; --u:#3E8CC4; --b:#5B4E63; --r:#D3492F; --g:#3F8F55; --c:#A9A6B2;
+  --serif:"Vollkorn", Georgia, "Times New Roman", serif;
+  --sans:"Public Sans", "Segoe UI", system-ui, sans-serif;
+  --radius-s:6px; --radius-m:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--mat);color:var(--vellum);font:16px/1.5 var(--sans)}
+body{min-height:100vh;background:
+  radial-gradient(1200px 600px at 50% -200px, #2A2E50 0%, transparent 70%), var(--mat)}
+a{color:var(--gold)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;margin:0}
+h1{font-size:2.4rem} h2{font-size:1.6rem} h3{font-size:1.2rem}
+p{margin:0 0 .8em}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* top bar */
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.brand{font-family:var(--serif);font-size:1.45rem;font-weight:700;color:var(--vellum);text-decoration:none;
+  display:flex;align-items:center;gap:10px}
+.brand svg{width:26px;height:26px}
+nav{display:flex;gap:4px;flex:1}
+nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:var(--radius-s)}
+nav a:hover{color:var(--vellum)}
+nav a[aria-current="page"]{color:var(--vellum);background:var(--box)}
+.pill{font-size:.85rem;padding:5px 12px;border-radius:99px;background:var(--box);color:var(--muted);text-decoration:none}
+.pill.ok{color:#9FD8A9}
+.pill.todo{color:var(--gold)}
+
+main{padding:40px 0 140px}
+.lede{color:var(--muted);font-size:1.05rem;max-width:62ch}
+
+/* home: a hand of cards */
+.hand{display:flex;justify-content:center;margin:56px auto 28px;padding:0 20px;min-height:420px}
+.mtg{--frame:var(--c);
+  width:220px;height:308px;flex:none;margin:0 -14px;border-radius:12px;padding:9px;cursor:pointer;
+  background:#121320;border:0;text-align:left;display:flex;flex-direction:column;position:relative;
+  box-shadow:0 18px 30px -12px rgba(0,0,0,.65);transform-origin:50% 120%;
+  transition:transform .22s ease, margin .22s ease;}
+.mtg .face{flex:1;border-radius:7px;background:var(--frame);padding:7px;display:flex;flex-direction:column;gap:6px}
+.mtg .bar{display:flex;justify-content:space-between;align-items:center;gap:6px;
+  background:linear-gradient(#F7F1E2,#E2D8C0);color:#1B1712;border-radius:5px/9px;padding:4px 8px;
+  font-family:var(--serif);font-weight:700;font-size:1rem;line-height:1.1;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.mtg .art{height:92px;border-radius:3px;background:#1C1D2C;display:grid;place-items:center;
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.45)}
+.mtg .art svg{width:54px;height:54px;color:var(--frame);opacity:.95}
+.mtg .type{background:linear-gradient(#F7F1E2,#E2D8C0);color:#1B1712;border-radius:5px/9px;padding:3px 8px;
+  font-family:var(--serif);font-size:.82rem;font-weight:600;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.mtg .text{flex:1;background:#F3EDDD;color:#1B1712;border-radius:3px;padding:8px 9px;font-family:var(--serif);
+  font-size:.92rem;line-height:1.32}
+.mtg .text em{display:block;margin-top:6px;color:#5A5040;font-size:.85rem}
+.mtg[data-color="g"]{--frame:var(--g)} .mtg[data-color="u"]{--frame:var(--u)} .mtg[data-color="r"]{--frame:var(--r)}
+.mtg[data-color="w"]{--frame:#CFC6A5} .mtg[data-color="m"]{--frame:var(--gold)}
+.hand .mtg:nth-child(1){transform:rotate(-14deg) translateY(28px)}
+.hand .mtg:nth-child(2){transform:rotate(-7deg) translateY(7px)}
+.hand .mtg:nth-child(3){transform:rotate(0)}
+.hand .mtg:nth-child(4){transform:rotate(7deg) translateY(7px)}
+.hand .mtg:nth-child(5){transform:rotate(14deg) translateY(28px)}
+.hand .mtg:hover,.hand .mtg:focus-visible{transform:translateY(-34px) rotate(0) scale(1.04);z-index:5;margin:0 6px}
+.pips{display:inline-flex;gap:3px}
+.pip{width:14px;height:14px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
+.pip.W{background:var(--w)} .pip.U{background:var(--u)} .pip.B{background:var(--b)} .pip.R{background:var(--r)}
+.pip.G{background:var(--g)} .pip.C{background:var(--c)}
+.home-stats{text-align:center;color:var(--muted)}
+
+/* generic UI */
+.btn{border:0;border-radius:var(--radius-s);padding:10px 16px;cursor:pointer;font-weight:600;background:var(--box-2);
+  color:var(--vellum)}
+.btn:hover{background:#41466D}
+.btn.primary{background:var(--gold);color:var(--gold-ink)}
+.btn.primary:hover{background:#DDB55A}
+.btn.run{background:var(--mythic);color:#1E0D04}
+.btn.run:hover{background:#F07440}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{padding:6px 11px;font-size:.9rem}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.panel{background:var(--box);border-radius:var(--radius-m);padding:22px}
+.stack>*+*{margin-top:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+label{display:block;font-weight:600;margin-bottom:6px}
+.hint{color:var(--muted);font-size:.9rem}
+input[type=text],input[type=number],input[type=search],textarea,select{width:100%;background:var(--mat);
+  border:1px solid var(--line);border-radius:var(--radius-s);padding:10px 12px}
+textarea{min-height:200px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:.9rem}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:.9rem;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid #353A5C;vertical-align:top}
+tr.click{cursor:pointer} tr.click:hover td{background:#30345A}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.title-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.badge{font-size:.82rem;padding:3px 9px;border-radius:99px;background:var(--box-2);color:var(--muted);white-space:nowrap}
+.badge.up{color:#9FD8A9} .badge.down{color:#F0A08A}
+
+/* checklist */
+.check{display:grid;grid-template-columns:28px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid #353A5C}
+.check:last-child{border-bottom:0}
+.dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700}
+.dot.ok{background:#2F6B3D;color:#D8F2DD} .dot.no{background:#5A3A1E;color:var(--gold)}
+
+/* results */
+.score{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.big{font-family:var(--serif);font-size:4rem;font-weight:700;line-height:1}
+.meter{position:relative;height:14px;background:var(--mat);border-radius:7px;margin:26px 0 8px;min-width:260px;flex:1}
+.meter .range{position:absolute;top:0;bottom:0;background:rgba(205,163,73,.35);border-radius:7px}
+.meter .val{position:absolute;top:-5px;width:4px;height:24px;background:var(--gold);border-radius:2px}
+.meter .base{position:absolute;top:-10px;bottom:-10px;width:2px;background:var(--muted)}
+.meter .base span{position:absolute;top:-22px;left:-30px;width:62px;text-align:center;font-size:.78rem;color:var(--muted)}
+
+/* job dock */
+#dock{position:fixed;right:20px;bottom:20px;width:min(440px,calc(100vw - 40px));background:var(--box-2);
+  border-radius:var(--radius-m);box-shadow:0 20px 40px -12px rgba(0,0,0,.6);padding:16px 18px;display:none;z-index:50}
+#dock.show{display:block}
+#dock .bar{height:8px;border-radius:4px;background:var(--mat);overflow:hidden;margin:10px 0 8px}
+#dock .fill{height:100%;width:0;background:var(--mythic);transition:width .4s ease}
+#dock .fill.busy{width:35%;animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+#dock pre{max-height:220px;overflow:auto;background:var(--mat);padding:10px;border-radius:var(--radius-s);
+  font-size:.78rem;white-space:pre-wrap;display:none;margin:10px 0 0}
+#dock.open pre{display:block}
+#dock .last{font-size:.88rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* modal */
+dialog{border:0;border-radius:var(--radius-m);background:var(--box);color:var(--vellum);padding:26px;width:min(640px,94vw)}
+dialog::backdrop{background:rgba(10,11,22,.7)}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--vellum);color:#1B1712;
+  padding:10px 18px;border-radius:var(--radius-s);font-weight:600;z-index:60;box-shadow:0 10px 20px rgba(0,0,0,.4)}
+.error{color:#F0A08A}
+
+@media (max-width:820px){
+  .hand{flex-wrap:wrap;gap:16px;min-height:0}
+  .hand .mtg{margin:0;transform:none!important}
+  .grid2{grid-template-columns:1fr}
+  nav{overflow-x:auto}
+  h1{font-size:1.9rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="Commander Lab home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="3" width="17" height="24" rx="2.5" transform="rotate(-12 15 15)" fill="#3E8CC4"/><rect x="9" y="4" width="17" height="24" rx="2.5" transform="rotate(4 17 16)" fill="#CDA349"/></svg>
+      Commander Lab
+    </a>
+    <nav>
+      <a href="#home">Home</a><a href="#collection">Collection</a><a href="#build">Build</a>
+      <a href="#decks">Decks</a><a href="#setup">Setup</a>
+    </nav>
+    <a class="pill" id="setupPill" href="#setup">Checking…</a>
+  </div>
+</header>
+
+<main><div class="wrap" id="view"></div></main>
+
+<div id="dock" role="status" aria-live="polite">
+  <div class="row" style="justify-content:space-between">
+    <strong id="dockTitle">Working…</strong>
+    <div class="row" style="gap:6px">
+      <button class="btn small" id="dockLog">Details</button>
+      <button class="btn small" id="dockStop">Stop</button>
+      <button class="btn small" id="dockClose" hidden>Close</button>
+    </div>
+  </div>
+  <div class="bar"><div class="fill" id="dockFill"></div></div>
+  <div class="last" id="dockLast"></div>
+  <pre id="dockPre"></pre>
+</div>
+
+<dialog id="dlgCsv">
+  <form method="dialog" class="stack" id="formCsv">
+    <h2>Import your collection</h2>
+    <p class="hint">In ManaBox: Collection tab → menu (top right) → export as CSV. Moxfield and Archidekt
+      exports work too. Importing again replaces your last import, so nothing is counted twice.</p>
+    <div><label for="csvFile">CSV file</label><input type="file" id="csvFile" accept=".csv,.txt" required></div>
+    <p class="error" id="csvErr"></p>
+    <div class="row"><button class="btn primary" value="go" id="csvGo">Import collection</button>
+      <button class="btn" value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgDeck">
+  <form method="dialog" class="stack" id="formDeck">
+    <h2>Load a decklist</h2>
+    <p class="hint">Paste a list from Moxfield, Archidekt, ManaBox or anywhere with one card per line,
+      like <code>1 Sol Ring</code>. You can also pick a text file.</p>
+    <div class="grid2">
+      <div><label for="deckName">Deck name</label><input type="text" id="deckName" placeholder="My Pantlaza deck" required></div>
+      <div><label for="deckCmd">Commander</label><input type="text" id="deckCmd" placeholder="Only if the list doesn't mark it"></div>
+    </div>
+    <div><label for="deckText">Decklist</label><textarea id="deckText" placeholder="1 Pantlaza, Sun-Favored&#10;1 Sol Ring&#10;21 Forest&#10;…"></textarea></div>
+    <div><input type="file" id="deckFile" accept=".txt,.csv,.dck" aria-label="Or pick a text file"></div>
+    <p class="error" id="deckErr"></p>
+    <div class="row"><button class="btn primary" value="go">Save deck</button>
+      <button class="btn" value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgAdd">
+  <form method="dialog" class="stack" id="formAdd">
+    <h2>Add a card</h2>
+    <div class="grid2">
+      <div><label for="addName">Card name</label><input type="text" id="addName" required></div>
+      <div><label for="addQty">How many</label><input type="number" id="addQty" value="1" min="1"></div>
+    </div>
+    <p class="error" id="addErr"></p>
+    <div class="row"><button class="btn primary" value="go">Add card</button>
+      <button class="btn" value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const view = $("#view");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = x => (100 * x).toFixed(1) + "%";
+const pips = ci => `<span class="pips" aria-label="colors ${ci || "colorless"}">${(ci || "C").split("").map(c => `<i class="pip ${c}"></i>`).join("")}</span>`;
+let STATUS = null;
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({error: "Bad response"}));
+  if (!r.ok) throw Object.assign(new Error(j.error || "Something went wrong"), j);
+  return j;
+}
+function toast(msg) {
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
+  document.body.append(t); setTimeout(() => t.remove(), 3500);
+}
+
+/* ---------------- status ---------------- */
+function setupSteps(s) {
+  return [
+    {ok: s.cards_db > 0, name: "Card database", ok_t: `${s.cards_db.toLocaleString()} cards known`, no_t: "Needed to recognise cards.", act: `<button class="btn primary small" onclick="run(['update-cards'],'Downloading the card database')">Download</button>`},
+    {ok: s.collection > 0, name: "Your collection", ok_t: `${s.collection.toLocaleString()} cards imported`, no_t: "Import a ManaBox export, or add cards one by one.", act: `<button class="btn primary small" onclick="openCsv()">Import collection</button>`},
+    {ok: s.ollama && s.model, name: "AI model", ok_t: `${s.model_name} ready`, no_t: s.ollama ? `Download ${s.model_name} (about 5 GB).` : "Install Ollama from ollama.com/download and open it.", act: s.ollama ? `<button class="btn primary small" onclick="pullModel()">Download model</button>` : `<a class="btn small" href="https://ollama.com/download" target="_blank" rel="noopener">Get Ollama</a>`},
+    {ok: s.java, name: "Java", ok_t: "Installed", no_t: "Forge needs Java 17 or newer. Install Temurin 21 and tick “Add to PATH”, then restart Commander Lab.", act: `<a class="btn small" href="https://adoptium.net" target="_blank" rel="noopener">Get Java</a>`},
+    {ok: s.forge, name: "Forge", ok_t: s.forge_folder, no_t: "The game engine that plays the simulated games. Install it, then choose its folder.", act: `<button class="btn primary small" onclick="chooseForge()">Choose Forge folder</button>`},
+    {ok: s.gauntlet > 0, name: "Opponent decks", ok_t: `${s.gauntlet} decks ready`, no_t: "The top casual commanders your decks will play against.", act: `<button class="btn primary small" onclick="run(['gauntlet'],'Downloading opponent decks')">Download decks</button>`},
+  ];
+}
+async function refreshStatus() {
+  try { STATUS = await api("/api/status"); } catch { return; }
+  const left = setupSteps(STATUS).filter(x => !x.ok).length;
+  const p = $("#setupPill");
+  p.textContent = left ? `${left} setup step${left > 1 ? "s" : ""} left` : "Ready to play";
+  p.className = "pill " + (left ? "todo" : "ok");
+}
+
+/* ---------------- jobs ---------------- */
+let JOB = null, since = 0, onDone = null;
+async function run(args, title, then) {
+  if (JOB) { toast("Wait for the current task to finish, or stop it."); return; }
+  try { const r = await api("/api/run", {args, title}); watch(r.job, title, then); }
+  catch (e) { toast(e.message); }
+}
+async function pullModel() {
+  try { const r = await api("/api/pull-model", {}); watch(r.job, "Downloading the AI model"); }
+  catch (e) { toast(e.message); }
+}
+function watch(id, title, then) {
+  JOB = id; since = 0; onDone = then || null;
+  localStorage.setItem("job", JSON.stringify({id, title}));
+  $("#dockTitle").textContent = title; $("#dockPre").textContent = ""; $("#dockLast").textContent = "Starting…";
+  $("#dockFill").style.width = ""; $("#dockFill").className = "fill busy";
+  $("#dockStop").hidden = false; $("#dockClose").hidden = true;
+  $("#dock").classList.add("show");
+  poll();
+}
+function progressOf(text) {
+  let m = [...text.matchAll(/\[(\d+)\/(\d+)\]/g)].pop();
+  if (m) return [+m[1], +m[2], `Game ${m[1]} of ${m[2]}`];
+  m = [...text.matchAll(/total (\d+)\/(\d+)/g)].pop();
+  if (m) return [+m[1], +m[2], `AI has picked ${m[1]} of ${m[2]} cards`];
+  m = [...text.matchAll(/(\d+)%/g)].pop();
+  if (m && /pulling/.test(text)) return [+m[1], 100, `${m[1]}% downloaded`];
+  return null;
+}
+async function poll() {
+  if (!JOB) return;
+  let j;
+  try { j = await api(`/api/job/${JOB}?since=${since}`); } catch { JOB = null; localStorage.removeItem("job"); return; }
+  since = j.total;
+  const pre = $("#dockPre");
+  if (j.lines.length) { pre.textContent += j.lines.join("\n") + "\n"; pre.scrollTop = pre.scrollHeight; }
+  const all = pre.textContent, lines = all.trim().split("\n");
+  const pr = progressOf(all);
+  if (pr) { const f = $("#dockFill"); f.className = "fill"; f.style.width = (100 * pr[0] / pr[1]) + "%"; }
+  $("#dockLast").textContent = pr ? pr[2] : (lines[lines.length - 1] || "Working…");
+  if (j.done) {
+    const ok = j.rc === 0 && !j.stopped;
+    $("#dockFill").className = "fill"; $("#dockFill").style.width = "100%";
+    $("#dockLast").textContent = j.stopped ? "Stopped. Running it again picks up where it left off." : ok ? "Done." : "It stopped with an error. Open Details to see why.";
+    $("#dockStop").hidden = true; $("#dockClose").hidden = false;
+    if (!ok) $("#dock").classList.add("open");
+    JOB = null; localStorage.removeItem("job");
+    toast(ok ? `${j.title}: done` : `${j.title}: didn't finish`);
+    await refreshStatus(); route();
+    if (ok && onDone) onDone();
+    return;
+  }
+  setTimeout(poll, 1500);
+}
+$("#dockLog").onclick = () => $("#dock").classList.toggle("open");
+$("#dockStop").onclick = () => JOB && api(`/api/stop/${JOB}`, {});
+$("#dockClose").onclick = () => $("#dock").classList.remove("show", "open");
+
+/* ---------------- dialogs ---------------- */
+function openCsv() { $("#csvErr").textContent = ""; $("#dlgCsv").showModal(); }
+function openDeck() { $("#deckErr").textContent = ""; $("#dlgDeck").showModal(); }
+$("#formCsv").addEventListener("submit", async e => {
+  if (e.submitter?.value !== "go") return;
+  e.preventDefault();
+  const f = $("#csvFile").files[0]; if (!f) return;
+  $("#csvGo").disabled = true; $("#csvErr").textContent = "Importing…";
+  try {
+    const r = await api("/api/import-csv", {filename: f.name, text: await f.text()});
+    $("#dlgCsv").close();
+    toast(`Imported ${r.added.toLocaleString()} cards`);
+    if (r.missing.length) setTimeout(() => toast(`${r.missing.length} rows skipped (usually tokens)`), 1200);
+    await refreshStatus(); route();
+  } catch (err) { $("#csvErr").textContent = err.message; }
+  $("#csvGo").disabled = false;
+});
+$("#deckFile").onchange = async e => { const f = e.target.files[0]; if (f) { $("#deckText").value = await f.text(); if (!$("#deckName").value) $("#deckName").value = f.name.replace(/\.[^.]+$/, ""); } };
+$("#formDeck").addEventListener("submit", async e => {
+  if (e.submitter?.value !== "go") return;
+  e.preventDefault();
+  try {
+    const r = await api("/api/import-deck", {text: $("#deckText").value, name: $("#deckName").value, commander: $("#deckCmd").value});
+    $("#dlgDeck").close();
+    toast("Deck saved");
+    if (r.notes.length) sessionStorage.setItem("deckNotes", JSON.stringify(r.notes));
+    location.hash = "#deck/" + encodeURIComponent(r.file);
+  } catch (err) { $("#deckErr").textContent = err.message; }
+});
+$("#formAdd").addEventListener("submit", async e => {
+  if (e.submitter?.value !== "go") return;
+  e.preventDefault();
+  try {
+    const r = await api("/api/add-card", {name: $("#addName").value, qty: $("#addQty").value});
+    $("#dlgAdd").close(); toast(`Added ${r.added}`); $("#addName").value = ""; route();
+  } catch (err) { $("#addErr").textContent = err.message + (err.suggestions?.length ? ` Did you mean: ${err.suggestions.join(", ")}?` : ""); }
+});
+async function chooseForge() {
+  toast("A folder window is opening. It may be behind this browser.");
+  const r = await api("/api/pick-folder", {title: "Choose the folder Forge is installed in"});
+  if (r.folder) run(["setup-forge", r.folder], "Connecting Forge");
+}
+
+/* ---------------- views ---------------- */
+const ICONS = {
+  box: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 16l18-9 18 9-18 9z"/><path d="M6 16v17l18 9 18-9V16"/><path d="M24 25v17"/></svg>',
+  scroll: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 8h24v28a4 4 0 0 1-4 4H11"/><path d="M13 8a4 4 0 0 0-4 4v4h4"/><path d="M11 40a4 4 0 0 0 4-4V8"/><path d="M20 17h11M20 24h11M20 31h7"/></svg>',
+  hammer: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M27 9l12 12-5 5-12-12z"/><path d="M25 19L8 36l4 4 17-17"/><path d="M31 7l10 10"/></svg>',
+  stack: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="12" y="10" width="22" height="30" rx="3"/><path d="M17 6h20a3 3 0 0 1 3 3v26"/></svg>',
+  swords: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 8l22 22M8 8h7l20 20M8 8v7l20 20"/><path d="M40 8L18 30M40 8h-7M40 8v7"/><path d="M28 34l6 6M34 28l6 6M14 28l-6 6M20 34l-6 6"/></svg>',
+};
+function card({color, name, cost, icon, type, text, flavor, action}) {
+  return `<button class="mtg" data-color="${color}" onclick="${action}">
+    <span class="face">
+      <span class="bar"><span>${name}</span>${cost}</span>
+      <span class="art">${ICONS[icon]}</span>
+      <span class="type">${type}</span>
+      <span class="text">${text}${flavor ? `<em>${flavor}</em>` : ""}</span>
+    </span></button>`;
+}
+function home() {
+  const s = STATUS || {collection: 0, decks: 0, gauntlet: 0};
+  view.innerHTML = `
+    <h1>What do you want to do?</h1>
+    <p class="lede">Bring in your cards, build a deck from what you own, then see how it holds up
+      against the strongest casual commanders.</p>
+    <div class="hand">
+      ${card({color: "g", name: "Import Collection", cost: pips("G"), icon: "box", type: "Sorcery — Collection",
+              text: "Bring in your cards from a ManaBox, Moxfield or Archidekt export.", flavor: s.collection ? `You own ${s.collection.toLocaleString()} cards.` : "", action: "openCsv()"})}
+      ${card({color: "u", name: "Load Decklist", cost: pips("U"), icon: "scroll", type: "Instant — Deck",
+              text: "Paste a list you already have and turn it into a playable deck.", action: "openDeck()"})}
+      ${card({color: "m", name: "Build a Deck", cost: pips("WUBRG"), icon: "hammer", type: "Legendary Sorcery — AI",
+              text: "Pick a commander you own. The AI chooses the other 99 from your cards.", action: "location.hash='#build'"})}
+      ${card({color: "r", name: "Test a Deck", cost: pips("R"), icon: "swords", type: "Sorcery — Simulation",
+              text: `Play ${(STATUS?.settings?.games_per_opponent || 2) * (s.gauntlet || 50)} games against ${s.gauntlet || 50} top commanders and see your win rate.`, action: "location.hash='#decks'"})}
+      ${card({color: "w", name: "My Decks", cost: pips("W"), icon: "stack", type: "Enchantment — Library",
+              text: "Every deck you've built or loaded, with its latest results.", flavor: s.decks ? `${s.decks} deck${s.decks > 1 ? "s" : ""} so far.` : "", action: "location.hash='#decks'"})}
+    </div>
+    ${STATUS && setupSteps(STATUS).some(x => !x.ok) ? `<p class="home-stats">A few things still need setting up. <a href="#setup">Finish setup</a></p>` : ""}`;
+}
+
+async function collectionView(q = "") {
+  view.innerHTML = `<div class="title-row"><div><h1>Collection</h1></div>
+    <div class="row"><button class="btn" onclick="$('#addErr').textContent='';$('#dlgAdd').showModal()">Add a card</button>
+    <button class="btn primary" onclick="openCsv()">Import collection</button></div></div>
+    <div class="panel"><input type="search" id="cq" placeholder="Search by name or type" value="${esc(q)}" aria-label="Search collection">
+    <div id="ctable" style="margin-top:16px"></div></div>`;
+  const load = async () => {
+    const r = await api("/api/collection?q=" + encodeURIComponent($("#cq").value));
+    $("#ctable").innerHTML = !r.total ? `<div class="empty">${$("#cq").value ? "No cards match." : "No cards yet. Import your ManaBox export to get started."}</div>` :
+      `<p class="hint">${r.total.toLocaleString()} different cards${r.total > 400 ? " (showing the first 400; search to narrow down)" : ""}. “Free” means not in a deck you've marked as built.</p>
+      <table><thead><tr><th>Card</th><th>Type</th><th>Colors</th><th class="num">Own</th><th class="num">Free</th><th>Set</th><th class="num">Price</th></tr></thead><tbody>
+      ${r.rows.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.type)}</td><td>${pips(c.colors)}</td><td class="num">${c.qty}</td><td class="num">${c.free}</td><td class="hint">${esc(c.set || "")}</td><td class="num">${c.price ? "$" + c.price.toFixed(2) : ""}</td></tr>`).join("")}
+      </tbody></table>`;
+  };
+  let t; $("#cq").oninput = () => { clearTimeout(t); t = setTimeout(load, 250); };
+  load();
+}
+
+async function buildView() {
+  view.innerHTML = `<div class="title-row"><div><h1>Build a deck</h1>
+    <p class="lede">These are the commanders you own, best supported by your collection first. “Cards” is how many playable cards you have in their colors.</p></div></div>
+    <div class="grid2"><div class="panel" id="cmdList"><div class="empty">Loading your commanders…</div></div>
+    <div class="panel stack" id="cmdPick"><h3>Choose a commander</h3><p class="hint">Pick one from the list to continue.</p></div></div>`;
+  let list;
+  try { list = await api("/api/commanders?top=60"); } catch (e) { $("#cmdList").innerHTML = `<p class="error">${esc(e.message)}</p>`; return; }
+  if (!list.length) { $("#cmdList").innerHTML = `<div class="empty">No commanders found in your free cards. Import your collection first.</div>`; return; }
+  $("#cmdList").innerHTML = `<table><thead><tr><th>Commander</th><th>Colors</th><th class="num">Cards</th></tr></thead><tbody>
+    ${list.map((c, i) => `<tr class="click" tabindex="0" data-i="${i}"><td>${esc(c.name)}</td><td>${pips(c.colors)}</td><td class="num">${c.playable_cards}</td></tr>`).join("")}</tbody></table>`;
+  const pick = i => {
+    const c = list[i];
+    const aiReady = STATUS && STATUS.ollama && STATUS.model;
+    $("#cmdPick").innerHTML = `<h2>${esc(c.name)}</h2><div class="row">${pips(c.colors)}<span class="hint">${c.playable_cards} cards to choose from: ${c.ramp} ramp, ${c.draw} draw, ${c.removal} removal, ${c.wipes} board wipes</span></div>
+      <div><label for="hint">What should the deck do? <span class="hint">(optional)</span></label>
+      <textarea id="hint" style="min-height:90px;font-family:var(--sans)" placeholder="Big dinosaurs, lots of ramp, win with combat"></textarea></div>
+      <div><label for="dname">Deck name</label><input type="text" id="dname" value="${esc(c.name.split(",")[0].split(" //")[0])}"></div>
+      ${aiReady ? "" : `<p class="hint">The AI isn't ready (see <a href="#setup">Setup</a>), so this will use the simple rules-based builder.</p>`}
+      <button class="btn primary" id="go">Build deck</button>
+      <p class="hint">Takes a few minutes. You'll see the AI's progress at the bottom right.</p>`;
+    $("#go").onclick = () => {
+      const name = $("#dname").value.trim() || c.name;
+      const args = ["build", c.name, "--name", name];
+      if ($("#hint").value.trim()) args.push("--hint", $("#hint").value.trim());
+      if (!aiReady) args.push("--no-ai");
+      const file = name.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60) + ".dck";
+      run(args, `Building ${name}`, () => location.hash = "#deck/" + encodeURIComponent(file));
+    };
+  };
+  $("#cmdList").querySelectorAll("tr.click").forEach(tr => { tr.onclick = () => pick(+tr.dataset.i); tr.onkeydown = e => e.key === "Enter" && pick(+tr.dataset.i); });
+}
+
+async function decksView() {
+  view.innerHTML = `<div class="title-row"><h1>My decks</h1><div class="row">
+    <button class="btn" onclick="openDeck()">Load decklist</button><a class="btn primary" href="#build">Build a deck</a></div></div>
+    <div class="panel" id="dl"><div class="empty">Loading…</div></div>`;
+  const d = await api("/api/decks");
+  $("#dl").innerHTML = !d.length ? `<div class="empty">No decks yet. Build one from your collection, or load a decklist you already have.</div>` :
+    `<table><thead><tr><th>Deck</th><th>Commander</th><th>Last test</th><th></th></tr></thead><tbody>
+    ${d.map(x => `<tr class="click" onclick="location.hash='#deck/${encodeURIComponent(x.file)}'"><td><strong>${esc(x.name)}</strong>${x.assembled ? ' <span class="badge">built for real</span>' : ""}</td>
+      <td>${esc(x.commander.join(" & "))}</td>
+      <td>${x.sim ? `<span class="badge ${x.sim.verdict === "above average" ? "up" : x.sim.verdict === "below average" ? "down" : ""}">${pct(x.sim.rate)} over ${x.sim.games} games</span>` : '<span class="hint">Not tested</span>'}</td>
+      <td class="num"><a href="#deck/${encodeURIComponent(x.file)}">Open</a></td></tr>`).join("")}</tbody></table>`;
+}
+
+function resultsPanel(s) {
+  if (!s) return `<div class="panel"><h3>No test results yet</h3><p class="hint">Run a test to see how this deck does against the top commanders.</p></div>`;
+  const pos = x => Math.max(0, Math.min(100, 100 * x));
+  const worst = s.per_opponent.slice(0, 8);
+  return `<div class="panel stack">
+    <div class="score"><div><div class="big">${pct(s.rate)}</div><div class="hint">won ${s.wins} of ${s.games} ${s.mode} games</div></div>
+      <div style="flex:1;min-width:260px">
+        <div class="meter" aria-hidden="true"><div class="range" style="left:${pos(s.lo)}%;width:${pos(s.hi) - pos(s.lo)}%"></div>
+          <div class="base" style="left:${pos(s.baseline)}%"><span>average</span></div><div class="val" style="left:${pos(s.rate)}%"></div></div>
+        <p class="hint">The real win rate is very likely between ${pct(s.lo)} and ${pct(s.hi)}. An average deck wins ${pct(s.baseline)}.
+        Verdict: <strong>${s.verdict}</strong>.${s.avg_win_turn ? ` Wins on turn ${s.avg_win_turn} on average.` : ""}</p>
+      </div></div>
+    ${worst.length ? `<div><h3>Toughest opponents</h3><p class="hint">With only a few games each, single matchups are rough guides.</p>
+      <table><thead><tr><th>Opponent</th><th class="num">Your wins</th><th class="num">Games</th></tr></thead><tbody>
+      ${worst.map(o => `<tr><td>${esc(o.name)}</td><td class="num">${o.wins}</td><td class="num">${o.games}</td></tr>`).join("")}</tbody></table></div>` : ""}
+  </div>`;
+}
+
+async function deckView(file) {
+  view.innerHTML = `<div class="empty">Loading deck…</div>`;
+  let d;
+  try { d = await api("/api/deck?file=" + encodeURIComponent(file)); } catch (e) { view.innerHTML = `<p class="error">${esc(e.message)}</p>`; return; }
+  const s = STATUS?.settings || {}, g = STATUS?.gauntlet || 0;
+  const full = (s.games_per_opponent || 2) * g;
+  const simReady = STATUS && STATUS.java && STATUS.forge && g > 0;
+  const notes = JSON.parse(sessionStorage.getItem("deckNotes") || "[]"); sessionStorage.removeItem("deckNotes");
+  const b = d.built;
+  const cards = b ? b.spells.map(x => ({name: x.name, qty: 1, roles: x.roles.join(", "), why: x.why})).concat(b.lands.map(l => ({name: l.name, qty: l.qty, roles: "land", why: ""})))
+                  : d.cards.map(x => ({...x, roles: "", why: ""}));
+  const total = d.commander.length + cards.reduce((a, c) => a + c.qty, 0);
+  view.innerHTML = `
+    <div class="title-row"><div><h1>${esc(d.name)}</h1><p class="lede">Commander: ${esc(d.commander.join(" & "))}. ${total} cards.</p></div>
+      <div class="row">
+        <button class="btn run" id="simFull" ${simReady ? "" : "disabled"}>Test: ${full} games</button>
+        <button class="btn" id="simQuick" ${simReady ? "" : "disabled"}>Quick test: 30 games</button>
+        ${b ? `<button class="btn" id="tune" ${simReady ? "" : "disabled"}>Tune with AI</button>` : ""}
+      </div></div>
+    ${simReady ? "" : `<p class="hint">Testing needs Java, Forge and the opponent decks. <a href="#setup">Finish setup</a></p>`}
+    ${notes.length ? `<div class="panel" style="margin-bottom:20px"><h3>Check these</h3><ul>${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>` : ""}
+    <div class="stack">
+      ${resultsPanel(d.sim)}
+      ${b ? `<div class="panel"><h3>How it wins</h3><p>${esc(b.strategy)}</p>
+        <div class="row">${d.assembled ? `<span class="hint">Marked as built: its cards aren't used for new decks.</span><button class="btn small" id="disasm">Take it apart</button>`
+          : `<span class="hint">Built it with real cards? Mark it so new decks don't use the same cards.</span><button class="btn small" id="asm">Mark as built</button>`}</div></div>` : ""}
+      <div class="panel"><h3>Cards</h3><table><thead><tr><th class="num">#</th><th>Card</th>${b ? "<th>Role</th><th>Why it's here</th>" : ""}</tr></thead><tbody>
+        ${cards.map(c => `<tr><td class="num">${c.qty}</td><td>${esc(c.name)}</td>${b ? `<td class="hint">${esc(c.roles)}</td><td class="hint">${esc(c.why)}</td>` : ""}</tr>`).join("")}
+      </tbody></table></div>
+    </div>`;
+  const deckArg = "decks/" + file;
+  const again = () => deckView(file);
+  $("#simFull") && ($("#simFull").onclick = () => run(["simulate", deckArg], `Testing ${d.name}`, again));
+  $("#simQuick") && ($("#simQuick").onclick = () => run(["simulate", deckArg, "--games", "30"], `Quick test of ${d.name}`, again));
+  $("#tune") && ($("#tune").onclick = () => confirm("Tuning runs several full tests in a row and can take hours. Start it?") &&
+    run(["tune", deckArg.replace(/\.dck$/, ".json"), "--rounds", "3"], `Tuning ${d.name}`, () => location.hash = "#decks"));
+  $("#asm") && ($("#asm").onclick = () => run(["assemble", deckArg.replace(/\.dck$/, ".json")], `Marking ${d.name} as built`, again));
+  $("#disasm") && ($("#disasm").onclick = () => run(["disassemble", d.name], `Taking ${d.name} apart`, again));
+}
+
+async function setupView() {
+  await refreshStatus();
+  const s = STATUS;
+  if (!s) { view.innerHTML = `<p class="error">Can't reach Commander Lab. Is its window still open?</p>`; return; }
+  const steps = setupSteps(s);
+  view.innerHTML = `<h1>Setup</h1><p class="lede">Everything Commander Lab needs, in order. You only do this once.</p>
+    <div class="panel" style="margin:24px 0">${steps.map(x => `<div class="check"><span class="dot ${x.ok ? "ok" : "no"}" aria-label="${x.ok ? "done" : "to do"}">${x.ok ? "✓" : "!"}</span>
+      <div><strong>${x.name}</strong><div class="hint">${esc(x.ok ? x.ok_t : x.no_t)}</div></div><div>${x.ok ? "" : x.act}</div></div>`).join("")}</div>
+    <h2>Settings</h2>
+    <form class="panel grid2" id="sets" style="margin-top:16px">
+      <div><label for="s_mode">Game type</label><select id="s_mode"><option value="duel">1 vs 1</option><option value="pods">4-player pods</option></select>
+        <p class="hint">1 vs 1 gives faster, cleaner results.</p></div>
+      <div><label for="s_gpo">Games against each opponent</label><input type="number" id="s_gpo" min="1" value="${s.settings.games_per_opponent ?? 2}">
+        <p class="hint">More games, more reliable results, longer tests.</p></div>
+      <div><label for="s_w">Games at the same time</label><input type="number" id="s_w" min="1" max="16" value="${s.settings.sim_workers ?? 2}">
+        <p class="hint">Each needs about 3 GB of memory. 16 GB PC: 3. 32 GB PC: 6.</p></div>
+      <div><label for="s_model">AI model</label><input type="text" id="s_model" value="${esc(s.settings.ollama_model)}">
+        <p class="hint">Any Ollama model. Bigger is smarter but slower.</p></div>
+      <div><button class="btn primary">Save settings</button></div>
+    </form>`;
+  $("#s_mode").value = s.settings.sim_mode || "duel";
+  $("#sets").onsubmit = async e => {
+    e.preventDefault();
+    await api("/api/settings", {sim_mode: $("#s_mode").value, games_per_opponent: $("#s_gpo").value, sim_workers: $("#s_w").value, ollama_model: $("#s_model").value.trim()});
+    toast("Settings saved"); refreshStatus();
+  };
+}
+
+/* ---------------- router ---------------- */
+async function route() {
+  const h = location.hash || "#home";
+  const [page, arg] = h.slice(1).split("/");
+  document.querySelectorAll("nav a").forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + (page === "deck" ? "decks" : page)));
+  document.querySelectorAll("nav a[aria-current]").forEach(a => a.setAttribute("aria-current", "page"));
+  if (page === "collection") return collectionView();
+  if (page === "build") return buildView();
+  if (page === "decks") return decksView();
+  if (page === "deck" && arg) return deckView(decodeURIComponent(arg));
+  if (page === "setup") return setupView();
+  home();
+}
+window.addEventListener("hashchange", route);
+(async () => {
+  await refreshStatus(); route();
+  const saved = JSON.parse(localStorage.getItem("job") || "null");
+  if (saved) watch(saved.id, saved.title);
+})();
+</script>
+</body>
+</html>
